@@ -1100,17 +1100,17 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
       <div ref={canvasMountRef} className="w-full h-full" />
 
       {webglUnavailable && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-100 p-6">
-          <div className="max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-            <h2 className="text-lg font-semibold text-[#0B1437]">3D Campus View Unavailable</h2>
-            <p className="mt-2 text-sm text-slate-600">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#080D1F] p-6">
+          <div className="max-w-md rounded-xl border border-[#22336B] bg-[#101936] p-6 text-center shadow-xl">
+            <h2 className="text-lg font-semibold text-white">3D Campus View Unavailable</h2>
+            <p className="mt-2 text-sm text-slate-300">
               WebGL rendering is disabled in this browser. You can still browse all campus zones and
               search reports in the Search &amp; Matches directory.
             </p>
             <button
               type="button"
               onClick={() => onInspectZoneItems(selectedZone)}
-              className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#1A4BFF] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143CD6]"
+              className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3B82F6]"
             >
               Open Campus Directory
             </button>
@@ -1120,26 +1120,26 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
 
       {/* Minimal Top-Left Spec Badge (solid rgba surface, no backdrop-filter over WebGL) */}
       <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 max-w-sm">
-        <div className="pointer-events-auto rounded-lg border border-blue-200/90 bg-white/95 px-3.5 py-2.5 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Compass className="h-3.5 w-3.5 text-[#1A4BFF]" aria-hidden="true" />
+        <div className="pointer-events-auto rounded-lg border border-[#2C448C] bg-[#0B122B]/95 px-3.5 py-2.5 shadow-xl">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
+            <Compass className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
             <span>3D Campus Directory</span>
             <span aria-hidden="true">·</span>
             <span>Drag to orbit, click a building</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-4">
-            <h1 className="text-base font-extrabold text-[#0B1437]">{selectedZoneMeta.name}</h1>
-            <span className="font-mono text-xs font-semibold tabular-nums text-slate-600">
+            <h1 className="text-base font-extrabold text-white">{selectedZoneMeta.name}</h1>
+            <span className="font-mono text-xs font-semibold tabular-nums text-slate-300">
               {zoneCounts[selectedZone].lost} lost · {zoneCounts[selectedZone].found} found
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-500">
-            Beacons: <span className="font-bold text-[#FF4D2E]">Coral = Lost</span>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Beacons: <span className="font-bold text-[#FF6B4A]">Coral = Lost</span>
             <span className="mx-1.5" aria-hidden="true">·</span>
-            <span className="font-bold text-[#1A4BFF]">Cobalt = Found</span>
+            <span className="font-bold text-[#38BDF8]">Cobalt = Found</span>
           </p>
           {hoveredZone && hoveredZone !== selectedZone && (
-            <p className="mt-0.5 text-xs font-medium text-[#1A4BFF]">
+            <p className="mt-0.5 text-xs font-medium text-[#38BDF8]">
               Click to inspect {CAMPUS_ZONES.find((z) => z.id === hoveredZone)?.name}
             </p>
           )}
@@ -1152,7 +1152,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
           type="button"
           onClick={() => setDockOpen((v) => !v)}
           aria-expanded={dockOpen}
-          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-t-lg border border-blue-200/90 bg-white px-3.5 py-1 text-xs font-semibold text-[#0B1437] shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-[#1A4BFF]"
+          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-t-lg border border-[#2C448C] bg-[#0B122B] px-3.5 py-1 text-xs font-semibold text-white shadow-md hover:bg-[#142047] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
         >
           {dockOpen ? (
             <>
@@ -1168,9 +1168,9 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
         </button>
 
         {dockOpen && (
-          <div className="pointer-events-auto w-full max-w-[960px] rounded-xl border border-blue-200/90 bg-white/95 p-3 shadow-md">
+          <div className="pointer-events-auto w-full max-w-[960px] rounded-xl border border-[#2C448C] bg-[#0B122B]/95 p-3 shadow-2xl">
             {/* Row 1: Building Quick-Jump Tabs + Filter + Auto-Orbit + Reset Camera */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2E61] pb-2.5">
               <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Campus buildings">
                 {CAMPUS_ZONES.map((zone) => {
                   const counts = zoneCounts[zone.id];
@@ -1184,8 +1184,8 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                       onClick={() => handleSelectZoneButton(zone.id)}
                       className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'bg-[#1A4BFF] text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          ? 'bg-[#2563EB] text-white'
+                          : 'bg-[#152147] text-slate-300 hover:bg-[#1E2E61] hover:text-white'
                       }`}
                     >
                       {zone.shortName}{' '}
@@ -1198,7 +1198,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <div className="flex items-center rounded-lg bg-slate-100 p-0.5">
+                <div className="flex items-center rounded-lg border border-[#22336B] bg-[#080D1F] p-0.5">
                   {(['all', 'lost', 'found'] as const).map((t) => (
                     <button
                       key={t}
@@ -1206,8 +1206,8 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                       onClick={() => setFilterType(t)}
                       className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition-colors ${
                         filterType === t
-                          ? 'bg-[#0B1437] text-white shadow-xs'
-                          : 'text-slate-600 hover:text-[#0B1437]'
+                          ? 'bg-[#FF5733] text-white shadow-xs'
+                          : 'text-slate-400 hover:text-white'
                       }`}
                     >
                       {t}
@@ -1221,8 +1221,8 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                   aria-pressed={autoOrbit}
                   className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     autoOrbit
-                      ? 'border-[#1A4BFF] bg-[#EEF2FF] text-[#1A4BFF]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#38BDF8] bg-[#162859] text-[#38BDF8]'
+                      : 'border-[#273A75] bg-[#101936] text-slate-300 hover:text-white'
                   }`}
                 >
                   {autoOrbit ? (
@@ -1237,7 +1237,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                   type="button"
                   onClick={() => focusZoneRef.current('overview')}
                   aria-label="Reset camera to full campus overview"
-                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-[#273A75] bg-[#101936] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#38BDF8] hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Overview</span>
@@ -1248,14 +1248,14 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
             {/* Row 2: Selected Building Items Strip */}
             <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-500">
-                  <strong className="font-bold text-[#0B1437]">{selectedZoneMeta.name}</strong>
+                <p className="text-xs text-slate-400">
+                  <strong className="font-bold text-white">{selectedZoneMeta.name}</strong>
                   <span className="mx-1.5" aria-hidden="true">·</span>
                   <span>{selectedZoneMeta.subtitle}</span>
                 </p>
 
                 {selectedZoneItems.length === 0 ? (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-400">
                     No matching reports in this zone for the current filter.
                   </p>
                 ) : (
@@ -1265,11 +1265,11 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => onSelectItemForClaim(item)}
-                        className="group inline-flex items-center gap-1.5 text-left text-xs text-[#0B1437] hover:text-[#1A4BFF]"
+                        className="group inline-flex items-center gap-1.5 text-left text-xs text-slate-200 hover:text-[#38BDF8]"
                       >
                         <span
                           className={`font-mono text-[11px] font-bold uppercase ${
-                            item.type === 'lost' ? 'text-[#FF4D2E]' : 'text-[#1A4BFF]'
+                            item.type === 'lost' ? 'text-[#FF6B4A]' : 'text-[#38BDF8]'
                           }`}
                         >
                           [{item.type}]
@@ -1287,7 +1287,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
               <button
                 type="button"
                 onClick={() => onInspectZoneItems(selectedZone)}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-[#0B1437] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1A4BFF]"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3B82F6]"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Filter in Search ({selectedZoneItems.length})</span>

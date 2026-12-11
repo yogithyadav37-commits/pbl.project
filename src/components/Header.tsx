@@ -45,8 +45,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-slate-200/80 ${
-        isMapView ? 'bg-white' : 'bg-white/92 backdrop-blur-md'
+      className={`sticky top-0 z-30 border-b border-[#1E2D5F] ${
+        isMapView ? 'bg-[#0B122B]' : 'bg-[#0B122B]/90 backdrop-blur-md'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
@@ -57,9 +57,9 @@ export const Header: React.FC<HeaderProps> = ({
             e.preventDefault();
             onNavigate('home');
           }}
-          className="font-display text-xl font-extrabold tracking-tight text-[#0B1437] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1A4BFF] rounded-sm transition-colors hover:text-[#1A4BFF]"
+          className="font-display text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#38BDF8] rounded-sm transition-colors hover:text-[#60A5FA]"
         >
-          Re<span className="text-[#1A4BFF]">Claim</span>
+          Re<span className="text-[#FF5733]">Claim</span>
         </a>
 
         {/* Zone 2: 5 concise single-line text nav links */}
@@ -76,15 +76,15 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative whitespace-nowrap shrink-0 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-[#1A4BFF] ${
+                className={`relative whitespace-nowrap shrink-0 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
                   isActive
-                    ? 'text-[#1A4BFF] font-semibold'
-                    : 'text-slate-600 hover:text-[#0B1437]'
+                    ? 'text-white font-semibold'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <span>{item.label}</span>
                 {showCount && (
-                  <span className="ml-1 font-mono text-xs font-semibold tabular-nums text-[#FF4D2E]">
+                  <span className="ml-1 font-mono text-xs font-bold tabular-nums text-[#FF5733]">
                     ({unreadNotifications})
                   </span>
                 )}
@@ -93,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
                     layoutId="reclaim-nav-underline"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[21px] h-[2.5px] rounded-full bg-gradient-to-r from-[#1A4BFF] to-[#FF4D2E]"
+                    className="absolute inset-x-0 -bottom-[21px] h-[2.5px] rounded-full bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#FF5733]"
                   />
                 )}
               </button>
@@ -106,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenAuthModal}
-            className="whitespace-nowrap shrink-0 rounded-lg bg-[#1A4BFF] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#1A4BFF]/25 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#143CD6] hover:shadow-md hover:shadow-[#1A4BFF]/30 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A4BFF]"
+            className="whitespace-nowrap shrink-0 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white shadow-md shadow-[#2563EB]/30 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3B82F6] hover:shadow-lg hover:shadow-[#3B82F6]/35 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
           >
             {accountLabel}
           </button>
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Compact mobile navigation row */}
       <nav
         aria-label="Mobile navigation"
-        className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5"
+        className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-[#1E2D5F] px-3 py-1.5"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeRoute === item.id;
@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => onNavigate(item.id)}
               aria-current={isActive ? 'page' : undefined}
               className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                isActive ? 'bg-[#1A4BFF] text-white font-semibold' : 'text-slate-600'
+                isActive ? 'bg-[#2563EB] text-white font-semibold' : 'text-slate-300'
               }`}
             >
               {item.label}
@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-hidden="true"
           data-testid="scroll-progress-bar"
           style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-          className="h-[2.5px] w-full bg-gradient-to-r from-[#1A4BFF] via-[#0EA5A4] to-[#FF4D2E]"
+          className="h-[2.5px] w-full bg-gradient-to-r from-[#38BDF8] via-[#2DD4BF] to-[#FF5733]"
         />
       )}
     </header>

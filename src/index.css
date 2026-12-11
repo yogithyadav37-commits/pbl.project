@@ -4,17 +4,22 @@
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-cobalt-950: #0b1437;
-  --color-cobalt-900: #132257;
-  --color-cobalt-600: #1a4bff;
-  --color-cobalt-700: #143cd6;
-  --color-coral-500: #ff4d2e;
-  --color-coral-600: #e6391c;
+  --color-obsidian-950: #080d1f;
+  --color-obsidian-900: #0b122b;
+  --color-obsidian-800: #101936;
+  --color-obsidian-700: #17234a;
+  --color-cobalt-500: #3b82f6;
+  --color-cobalt-600: #2563eb;
+  --color-coral-500: #ff5733;
+  --color-coral-600: #e6411f;
+  --color-teal-400: #2dd4bf;
+  --color-gold-400: #fbbf24;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -25,13 +30,14 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f3f6fc;
-    color: #0b1437;
+    background-color: #080d1f;
+    color: #f1f5f9;
+    letter-spacing: 0.005em;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: #1a4bff;
+    background-color: #ff5733;
     color: #ffffff;
   }
 
@@ -41,12 +47,13 @@
 }
 
 .bg-campus-canvas {
-  background-color: #f3f6fc;
+  background-color: #080d1f;
   background-image:
-    radial-gradient(rgba(26, 75, 255, 0.065) 1px, transparent 1px),
-    radial-gradient(circle at 12% 0%, rgba(26, 75, 255, 0.09), transparent 36%),
-    radial-gradient(circle at 88% 8%, rgba(255, 77, 46, 0.075), transparent 34%);
-  background-size: 24px 24px, 100% 100%, 100% 100%;
+    radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+    radial-gradient(circle at 12% 4%, rgba(37, 99, 235, 0.24), transparent 38%),
+    radial-gradient(circle at 88% 10%, rgba(255, 87, 51, 0.16), transparent 34%),
+    radial-gradient(circle at 52% 92%, rgba(20, 184, 166, 0.14), transparent 42%);
+  background-size: 26px 26px, 100% 100%, 100% 100%, 100% 100%;
   background-attachment: fixed;
 }
 
@@ -54,13 +61,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Official Google Sign-In Material Button styling */
+/* Official Google Sign-In Material Button styling (high-contrast dark variant) */
 .gsi-material-button {
   user-select: none;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
+  background-color: #131f42;
+  border: 1px solid #2b3f7d;
   border-radius: 8px;
-  color: #1e293b;
+  color: #f8fafc;
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 14px;
@@ -81,13 +88,13 @@
 }
 
 .gsi-material-button:hover {
-  background-color: #f8fafc;
-  border-color: #94a3b8;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  background-color: #1b2c5c;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
 }
 
 .gsi-material-button:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid #38bdf8;
   outline-offset: 2px;
 }
 

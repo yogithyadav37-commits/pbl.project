@@ -19,17 +19,20 @@ export const ItemThumbnail: React.FC<ItemThumbnailProps> = ({
   if (!src || failed) {
     return (
       <div
-        className={`${className} flex flex-col items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#FFF1EE] px-4 text-center text-slate-600`}
+        className={`${className} flex flex-col items-center justify-center rounded-lg border border-[#253875] bg-gradient-to-br from-[#16234D] via-[#0F1836] to-[#26193A] px-4 text-center text-slate-300`}
       >
-        <Package className="h-7 w-7 text-[#1A4BFF]/70 transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
-        <span className="mt-2 text-xs font-semibold text-[#0B1437]">{category}</span>
-        <span className="mt-0.5 text-[11px] text-slate-500">Text-matched report (no photo)</span>
+        <Package
+          className="h-7 w-7 text-[#38BDF8] transition-transform duration-300 group-hover:scale-110"
+          aria-hidden="true"
+        />
+        <span className="mt-2 text-xs font-semibold text-white">{category}</span>
+        <span className="mt-0.5 text-[11px] text-slate-400">Text-matched report (no photo)</span>
       </div>
     );
   }
 
   return (
-    <div className={`${className} overflow-hidden rounded-lg border border-slate-200/80 bg-slate-100`}>
+    <div className={`${className} overflow-hidden rounded-lg border border-[#22336B] bg-[#0B122B]`}>
       <img
         src={src}
         alt={alt}

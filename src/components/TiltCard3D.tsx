@@ -34,12 +34,12 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
     if (glareRef.current) {
       const color =
         glareTone === 'coral'
-          ? 'rgba(255, 77, 46, 0.14)'
+          ? 'rgba(255, 87, 51, 0.22)'
           : glareTone === 'emerald'
-          ? 'rgba(16, 185, 129, 0.14)'
+          ? 'rgba(45, 212, 191, 0.22)'
           : glareTone === 'dark'
-          ? 'rgba(96, 165, 250, 0.18)'
-          : 'rgba(26, 75, 255, 0.11)';
+          ? 'rgba(96, 165, 250, 0.24)'
+          : 'rgba(59, 130, 246, 0.20)';
       glareRef.current.style.opacity = '1';
       glareRef.current.style.background = `radial-gradient(420px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, ${color}, transparent 68%)`;
     }

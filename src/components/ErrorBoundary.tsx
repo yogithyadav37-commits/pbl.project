@@ -33,26 +33,26 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h1 className="text-lg font-bold text-slate-900">
+        <div className="min-h-screen bg-[#080D1F] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full rounded-xl border border-[#22336B] bg-[#101936] p-6 shadow-xl">
+            <h1 className="text-lg font-bold text-white">
               {this.state.isPermissionError
                 ? 'Access Restricted'
                 : 'Something went wrong in ReClaim'}
             </h1>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{this.state.message}</p>
+            <p className="mt-2 text-sm text-slate-300 leading-relaxed">{this.state.message}</p>
             <div className="mt-5 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, message: '', isPermissionError: false })}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                className="rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#3B82F6]"
               >
                 Try Again
               </button>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#2B3F7D] bg-[#0B122B] px-4 py-2 text-sm font-medium text-slate-200 hover:border-[#38BDF8]"
               >
                 Reload Page
               </button>

@@ -74,14 +74,14 @@ export const SmoothCursor: React.FC = () => {
 
         dotEl.style.opacity = shouldShow ? '1' : '0';
         dotEl.style.transform = `translate3d(${dotX - 4}px, ${dotY - 4}px, 0) scale(${dotScale})`;
-        dotEl.style.backgroundColor = hoveringInteractive ? '#FF4D2E' : '#1A4BFF';
+        dotEl.style.backgroundColor = hoveringInteractive ? '#FF5733' : '#38BDF8';
 
-        ringEl.style.opacity = shouldShow ? (hoveringInteractive ? '0.92' : '0.68') : '0';
+        ringEl.style.opacity = shouldShow ? (hoveringInteractive ? '0.95' : '0.78') : '0';
         ringEl.style.transform = `translate3d(${ringX - 18}px, ${ringY - 18}px, 0) scale(${ringScale})`;
-        ringEl.style.borderColor = hoveringInteractive ? '#FF4D2E' : '#1A4BFF';
+        ringEl.style.borderColor = hoveringInteractive ? '#FF5733' : '#38BDF8';
         ringEl.style.backgroundColor = hoveringInteractive
-          ? 'rgba(255, 77, 46, 0.10)'
-          : 'rgba(26, 75, 255, 0.06)';
+          ? 'rgba(255, 87, 51, 0.16)'
+          : 'rgba(56, 189, 248, 0.10)';
       }
 
       rafId = requestAnimationFrame(animate);

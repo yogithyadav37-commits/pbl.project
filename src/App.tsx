@@ -484,7 +484,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-campus-canvas text-[#0B1437]">
+      <div className="min-h-screen flex flex-col bg-campus-canvas text-slate-100">
         <SmoothCursor />
         <Header
           activeRoute={activeRoute}
@@ -502,12 +502,12 @@ export default function App() {
         {bannerNotice && (
           <div
             role="status"
-            className={`fixed top-[72px] left-1/2 z-40 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-lg border px-4 py-2 text-xs font-medium shadow-md ${
+            className={`fixed top-[72px] left-1/2 z-40 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-lg border px-4 py-2 text-xs font-medium shadow-xl ${
               bannerNotice.tone === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                ? 'border-emerald-500/40 bg-[#0D2A26] text-emerald-200'
                 : bannerNotice.tone === 'error'
-                ? 'border-red-200 bg-red-50 text-red-800'
-                : 'border-blue-200 bg-blue-50 text-blue-900'
+                ? 'border-red-500/40 bg-[#2D141C] text-red-200'
+                : 'border-blue-500/40 bg-[#101F47] text-blue-200'
             }`}
           >
             <span>{bannerNotice.text}</span>
@@ -646,11 +646,11 @@ export default function App() {
         </motion.div>
 
         {activeRoute !== 'map' && (
-          <footer className="mt-12 border-t border-slate-200/80 bg-white">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
-              <p className="font-medium text-slate-600">
-                <span className="font-display font-bold text-[#0B1437]">
-                  Re<span className="text-[#1A4BFF]">Claim</span>
+          <footer className="mt-12 border-t border-[#1E2D5F] bg-[#0B122B]">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-400 sm:px-6 lg:px-8">
+              <p className="font-medium text-slate-300">
+                <span className="font-display font-bold text-white">
+                  Re<span className="text-[#FF5733]">Claim</span>
                 </span>{' '}
                 — Intelligent Campus Lost &amp; Found Management System
               </p>
@@ -661,7 +661,7 @@ export default function App() {
                     setActiveRoute('search');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#1A4BFF]"
+                  className="font-medium transition-colors hover:text-[#38BDF8]"
                 >
                   Search &amp; Matches
                 </button>
@@ -671,7 +671,7 @@ export default function App() {
                     setActiveRoute('map');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#1A4BFF]"
+                  className="font-medium transition-colors hover:text-[#38BDF8]"
                 >
                   3D Campus Map
                 </button>
@@ -681,7 +681,7 @@ export default function App() {
                     setActiveRoute('admin');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#1A4BFF]"
+                  className="font-medium transition-colors hover:text-[#38BDF8]"
                 >
                   Admin &amp; Java Blueprint
                 </button>
