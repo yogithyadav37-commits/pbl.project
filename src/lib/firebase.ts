@@ -10,6 +10,7 @@ import {
 import {
   Timestamp,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
@@ -25,6 +26,7 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
+  AdminRecord,
   CampusItem,
   FIELD_LIMITS,
   ItemCategory,
@@ -541,3 +543,69 @@ export async function fetchMatchingConfigFromFirestore(): Promise<MatchingConfig
 export async function fetchCategoriesFromFirestore(): Promise<ItemCategory[]> {
   return [];
 }
+
+/**
+ * Verifies whether a signed-in user has an authoritative admin record in /admins/{uid}.
+ * Safe to call for any authenticated user because firestore.rules permits isOwner(adminId) get.
+ */
+export async function checkIsRegisteredAdmin(uid: string): Promise<boolean> {
+  if (!uid) return false;
+  try {
+    const snap = await getDoc(doc(db, 'admins', uid));
+    return snap.exists();
+  } catch {
+    return false;
+  }
+}
+
+export function subscribeAdmins(
+  onData: (admins: AdminRecord[]) => void,
+  onError?: (err: unknown) => void
+) {
+  const path = 'admins';
+  const q = query(collection(db, 'admins'), orderBy('grantedAt', 'desc'));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: AdminRecord[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          uid: String(d.uid || docSnap.id),
+          email: String(d.email || ''),
+          grantedAt: toIsoString(d.grantedAt),
+        };
+      });
+      onData(list);
+    },
+    (error) => {
+      if (onError) onError(error);
+      else handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function grantAdminAccessInFirestore(uid: string, email: string): Promise<void> {
+  const cleanUid = clampStr(uid, 128);
+  const cleanEmail = clampStr(email.toLowerCase(), 160);
+  const path = `admins/${cleanUid}`;
+  try {
+    await setDoc(doc(db, 'admins', cleanUid), {
+      uid: cleanUid,
+      email: cleanEmail,
+      grantedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function revokeAdminAccessInFirestore(uid: string): Promise<void> {
+  const cleanUid = clampStr(uid, 128);
+  const path = `admins/${cleanUid}`;
+  try {
+    await deleteDoc(doc(db, 'admins', cleanUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

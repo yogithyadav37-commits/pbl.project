@@ -218,3 +218,17 @@ export interface ItemCategory {
   active: boolean;
   createdAt: string;
 }
+
+export interface AdminRecord {
+  uid: string;
+  email: string;
+  grantedAt: string;
+}
+
+export interface HandoverVerificationInput {
+  cluesVerified: boolean;
+  studentIdChecked: boolean;
+  verifiedStudentId: string;
+  adminNotes?: string;
+}
+

@@ -41,10 +41,10 @@ function createProceduralLawnTexture(maxAnisotropy: number): THREE.CanvasTexture
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#6c9c66';
+  ctx.fillStyle = '#7ba67b';
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle organic turf variation (seeded deterministic pattern)
+  // Subtle organic botanical turf variation (seeded deterministic pattern)
   let seed = 1337;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -55,7 +55,7 @@ function createProceduralLawnTexture(maxAnisotropy: number): THREE.CanvasTexture
     const x = rand() * size;
     const y = rand() * size;
     const r = 1 + rand() * 3.5;
-    ctx.fillStyle = rand() > 0.48 ? 'rgba(54, 98, 56, 0.30)' : 'rgba(142, 189, 130, 0.28)';
+    ctx.fillStyle = rand() > 0.48 ? 'rgba(65, 112, 72, 0.26)' : 'rgba(164, 202, 158, 0.28)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -77,10 +77,10 @@ function createStonePavingTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#b4c1cf';
+  ctx.fillStyle = '#cfd9d0';
   ctx.fillRect(0, 0, size, size);
 
-  ctx.strokeStyle = 'rgba(100, 116, 139, 0.52)';
+  ctx.strokeStyle = 'rgba(74, 93, 82, 0.36)';
   ctx.lineWidth = 2;
   const step = 32;
   for (let y = 0; y < size; y += step) {
@@ -324,9 +324,9 @@ function createCampusBuildingGroup(
     finial.name = 'clock-finial';
     finial.position.y = 14.0;
     const finialMat = new THREE.MeshStandardMaterial({
-      color: '#f59e0b',
-      roughness: 0.24,
-      metalness: 0.85,
+      color: '#d97706',
+      roughness: 0.26,
+      metalness: 0.78,
     });
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.1, 8), finialMat);
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.14), finialMat);
@@ -472,9 +472,9 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     renderer.domElement.style.height = '100%';
 
     const scene = new THREE.Scene();
-    const skyColor = new THREE.Color('#cce3fc');
+    const skyColor = new THREE.Color('#e6ede7');
     scene.background = skyColor;
-    scene.fog = new THREE.Fog('#cce3fc', 68, 152);
+    scene.fog = new THREE.Fog('#e6ede7', 66, 150);
 
     // Mandatory studio environment reflections (RoomEnvironment) on every device
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -497,11 +497,11 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     controls.maxDistance = 82;
     controls.update();
 
-    // Balanced 3-point warm/cool outdoor campus lighting rig (1 shadow caster)
-    const hemiLight = new THREE.HemisphereLight('#c5e0ff', '#4b6148', 0.62);
+    // Warm natural daylight hemisphere & directional campus lighting rig (1 shadow caster)
+    const hemiLight = new THREE.HemisphereLight('#f6faf4', '#6d8a72', 0.76);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight('#fff0d1', 1.85);
+    const sunLight = new THREE.DirectionalLight('#fff4e0', 1.85);
     sunLight.position.set(28, 42, 24);
     sunLight.castShadow = !isSoftwareGl;
     sunLight.shadow.mapSize.width = 1024;
@@ -517,7 +517,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     sunLight.shadow.normalBias = 0.02;
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight('#b5d0f2', 0.42);
+    const rimLight = new THREE.DirectionalLight('#dcebe2', 0.48);
     rimLight.position.set(-28, 18, -26);
     scene.add(rimLight);
 
@@ -577,28 +577,28 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     addWalkway([-16, -12], [16, -14], 2.0);
     addWalkway([-18, 14], [18, 12], 2.0);
 
-    // Shared architectural PBR materials (varied roughness >= 0.25 between adjacent parts)
+    // Shared architectural PBR materials: architectural stone, warm timber & sage-slate roofs
     const materials = {
-      sandstone: new THREE.MeshStandardMaterial({ color: '#e6dcc8', roughness: 0.84, metalness: 0.04 }),
-      limestone: new THREE.MeshStandardMaterial({ color: '#eef3f9', roughness: 0.78, metalness: 0.05 }),
-      brick: new THREE.MeshStandardMaterial({ color: '#c85a3a', roughness: 0.86, metalness: 0.02 }),
-      slateMetal: new THREE.MeshStandardMaterial({ color: '#1e2c4a', roughness: 0.34, metalness: 0.62 }),
-      roofTrim: new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.45, metalness: 0.28 }),
-      copper: new THREE.MeshStandardMaterial({ color: '#0ea5a4', roughness: 0.28, metalness: 0.64 }),
+      sandstone: new THREE.MeshStandardMaterial({ color: '#ebe3d3', roughness: 0.84, metalness: 0.04 }),
+      limestone: new THREE.MeshStandardMaterial({ color: '#f5f3ec', roughness: 0.78, metalness: 0.04 }),
+      brick: new THREE.MeshStandardMaterial({ color: '#b88358', roughness: 0.84, metalness: 0.02 }),
+      slateMetal: new THREE.MeshStandardMaterial({ color: '#455e54', roughness: 0.38, metalness: 0.52 }),
+      roofTrim: new THREE.MeshStandardMaterial({ color: '#d5e0d7', roughness: 0.48, metalness: 0.22 }),
+      copper: new THREE.MeshStandardMaterial({ color: '#3d7a64', roughness: 0.30, metalness: 0.58 }),
       glass: new THREE.MeshPhysicalMaterial({
-        color: '#1a4bff',
-        roughness: 0.12,
-        metalness: 0.35,
-        clearcoat: 0.9,
-        opacity: 0.86,
+        color: '#2c6e85',
+        roughness: 0.14,
+        metalness: 0.30,
+        clearcoat: 0.85,
+        opacity: 0.84,
         transparent: true,
       }),
-      plinth: new THREE.MeshStandardMaterial({ color: '#9fb0c6', roughness: 0.88, metalness: 0.03 }),
+      plinth: new THREE.MeshStandardMaterial({ color: '#bccac0', roughness: 0.88, metalness: 0.03 }),
       shadowMat: new THREE.MeshBasicMaterial({
         map: shadowTex,
         transparent: true,
         depthWrite: false,
-        opacity: 0.62,
+        opacity: 0.52,
       }),
     };
 
@@ -616,12 +616,12 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
         clockFinialRef = building.getObjectByName('clock-finial') || null;
       }
 
-      // Subtle selection halo ring flush on ground
+      // Subtle selection halo ring flush on ground (Slate Teal)
       const ringGeo = new THREE.RingGeometry(6.8, 7.45, 32);
       const ringMat = new THREE.MeshBasicMaterial({
-        color: '#1a4bff',
+        color: '#0369a1',
         transparent: true,
-        opacity: zone.id === 'commons-quad' ? 0.75 : 0.16,
+        opacity: zone.id === 'commons-quad' ? 0.75 : 0.18,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
@@ -706,11 +706,11 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     crownsUpper.computeBoundingSphere();
     scene.add(trunksMesh, crownsLower, crownsUpper);
 
-    // Animated Expanding Radar Ring on Active Building
+    // Animated Expanding Selection Radar Ripple on Active Building (Slate Teal)
     const radarRingMat = new THREE.MeshBasicMaterial({
-      color: '#1a4bff',
+      color: '#0369a1',
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.55,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -725,7 +725,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
       roughness: 0.95,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.85,
     });
     const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 1);
     const driftingClouds: { group: THREE.Group; speed: number }[] = [];
@@ -759,23 +759,23 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
     scene.add(beaconGroup);
 
     const lostBeaconMat = new THREE.MeshStandardMaterial({
-      color: '#ff4d2e',
-      emissive: '#c81e1e',
-      emissiveIntensity: 0.45,
-      roughness: 0.22,
-      metalness: 0.25,
+      color: '#d97706',
+      emissive: '#92400e',
+      emissiveIntensity: 0.35,
+      roughness: 0.24,
+      metalness: 0.22,
     });
     const foundBeaconMat = new THREE.MeshStandardMaterial({
-      color: '#1a4bff',
-      emissive: '#102a99',
-      emissiveIntensity: 0.45,
-      roughness: 0.22,
-      metalness: 0.3,
+      color: '#15803d',
+      emissive: '#14532d',
+      emissiveIntensity: 0.35,
+      roughness: 0.24,
+      metalness: 0.24,
     });
     const stemMat = new THREE.MeshStandardMaterial({
-      color: '#334155',
-      roughness: 0.36,
-      metalness: 0.65,
+      color: '#4a5d52',
+      roughness: 0.38,
+      metalness: 0.55,
     });
     const beaconDiamondGeo = new THREE.OctahedronGeometry(0.74, 0);
     const beaconStemGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.8, 8);
@@ -1092,7 +1092,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
   return (
     <section
       aria-label="Interactive 3D Campus Lost and Found Map"
-      className="relative w-full h-[calc(100vh-64px)] min-h-[540px] overflow-hidden bg-[#cce3fc]"
+      className="relative w-full h-[calc(100vh-64px)] min-h-[540px] overflow-hidden bg-[#E6EDE7]"
       data-testid="campus-3d-viewport"
       data-selected-zone={selectedZone}
     >
@@ -1100,17 +1100,17 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
       <div ref={canvasMountRef} className="w-full h-full" />
 
       {webglUnavailable && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#080D1F] p-6">
-          <div className="max-w-md rounded-xl border border-[#22336B] bg-[#101936] p-6 text-center shadow-xl">
-            <h2 className="text-lg font-semibold text-white">3D Campus View Unavailable</h2>
-            <p className="mt-2 text-sm text-slate-300">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#F2F5F2] p-6">
+          <div className="max-w-md rounded-xl border border-[#D5E0D7] bg-white p-6 text-center shadow-sm">
+            <h2 className="text-lg font-semibold text-[#13221A]">3D Campus View Unavailable</h2>
+            <p className="mt-2 text-sm text-[#4A5D52]">
               WebGL rendering is disabled in this browser. You can still browse all campus zones and
               search reports in the Search &amp; Matches directory.
             </p>
             <button
               type="button"
               onClick={() => onInspectZoneItems(selectedZone)}
-              className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3B82F6]"
+              className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#15803D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#166534]"
             >
               Open Campus Directory
             </button>
@@ -1118,60 +1118,64 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
         </div>
       )}
 
-      {/* Minimal Top-Left Spec Badge (solid rgba surface, no backdrop-filter over WebGL) */}
+      {/* Minimal Top-Left Spec Card (crisp daylight Pure Linen glassmorphism) */}
       <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 max-w-sm">
-        <div className="pointer-events-auto rounded-lg border border-[#2C448C] bg-[#0B122B]/95 px-3.5 py-2.5 shadow-xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <Compass className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+        <div className="pointer-events-auto rounded-xl border border-[#D5E0D7] bg-white/92 px-4 py-3 shadow-lg shadow-[#13221A]/8 backdrop-blur-md">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#4A5D52]">
+            <Compass className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
             <span>3D Campus Directory</span>
             <span aria-hidden="true">·</span>
             <span>Drag to orbit, click a building</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-4">
-            <h1 className="text-base font-extrabold text-white">{selectedZoneMeta.name}</h1>
-            <span className="font-mono text-xs font-semibold tabular-nums text-slate-300">
+            <h1 className="text-base font-extrabold text-[#13221A]">{selectedZoneMeta.name}</h1>
+            <span className="font-mono text-xs font-semibold tabular-nums text-[#4A5D52]">
               {zoneCounts[selectedZone].lost} lost · {zoneCounts[selectedZone].found} found
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">
-            Beacons: <span className="font-bold text-[#FF6B4A]">Coral = Lost</span>
+          <p className="mt-1 text-[11px] text-[#4A5D52]">
+            Beacons: <span className="font-bold text-[#D97706]">Marigold = Lost</span>
             <span className="mx-1.5" aria-hidden="true">·</span>
-            <span className="font-bold text-[#38BDF8]">Cobalt = Found</span>
+            <span className="font-bold text-[#15803D]">Emerald = Found</span>
           </p>
           {hoveredZone && hoveredZone !== selectedZone && (
-            <p className="mt-0.5 text-xs font-medium text-[#38BDF8]">
+            <p className="mt-0.5 text-xs font-semibold text-[#0369A1]">
               Click to inspect {CAMPUS_ZONES.find((z) => z.id === hoveredZone)?.name}
             </p>
           )}
         </div>
       </div>
 
-      {/* Collapsible Bottom Control Dock (Zero Mid-Screen Occlusion, Solid Surface, No Backdrop Blur) */}
+      {/* Collapsible Bottom Control Dock (crisp daylight light glassmorphism) */}
       <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center px-4">
         <button
           type="button"
           onClick={() => setDockOpen((v) => !v)}
           aria-expanded={dockOpen}
-          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-t-lg border border-[#2C448C] bg-[#0B122B] px-3.5 py-1 text-xs font-semibold text-white shadow-md hover:bg-[#142047] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-t-lg border border-[#D5E0D7] bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#13221A] shadow-sm hover:bg-[#EAF0EB] focus-visible:outline-2 focus-visible:outline-[#15803D]"
         >
           {dockOpen ? (
             <>
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5 text-[#4A5D52]" aria-hidden="true" />
               <span>Hide Controls</span>
             </>
           ) : (
             <>
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronUp className="h-3.5 w-3.5 text-[#4A5D52]" aria-hidden="true" />
               <span>Show Campus Controls</span>
             </>
           )}
         </button>
 
         {dockOpen && (
-          <div className="pointer-events-auto w-full max-w-[960px] rounded-xl border border-[#2C448C] bg-[#0B122B]/95 p-3 shadow-2xl">
+          <div className="pointer-events-auto w-full max-w-[960px] rounded-xl border border-[#D5E0D7] bg-white/92 p-3.5 shadow-xl shadow-[#13221A]/10 backdrop-blur-md">
             {/* Row 1: Building Quick-Jump Tabs + Filter + Auto-Orbit + Reset Camera */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2E61] pb-2.5">
-              <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Campus buildings">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3EAE4] pb-2.5">
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="tablist"
+                aria-label="Campus buildings"
+              >
                 {CAMPUS_ZONES.map((zone) => {
                   const counts = zoneCounts[zone.id];
                   const isActive = zone.id === selectedZone;
@@ -1184,8 +1188,8 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                       onClick={() => handleSelectZoneButton(zone.id)}
                       className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'bg-[#2563EB] text-white'
-                          : 'bg-[#152147] text-slate-300 hover:bg-[#1E2E61] hover:text-white'
+                          ? 'bg-[#15803D] text-white shadow-xs'
+                          : 'bg-[#F2F5F2] text-[#13221A] hover:bg-[#EAF0EB]'
                       }`}
                     >
                       {zone.shortName}{' '}
@@ -1198,7 +1202,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <div className="flex items-center rounded-lg border border-[#22336B] bg-[#080D1F] p-0.5">
+                <div className="flex items-center rounded-lg border border-[#D5E0D7] bg-[#F2F5F2] p-0.5">
                   {(['all', 'lost', 'found'] as const).map((t) => (
                     <button
                       key={t}
@@ -1206,8 +1210,12 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                       onClick={() => setFilterType(t)}
                       className={`whitespace-nowrap shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition-colors ${
                         filterType === t
-                          ? 'bg-[#FF5733] text-white shadow-xs'
-                          : 'text-slate-400 hover:text-white'
+                          ? t === 'lost'
+                            ? 'bg-[#D97706] text-white shadow-xs'
+                            : t === 'found'
+                            ? 'bg-[#15803D] text-white shadow-xs'
+                            : 'bg-white text-[#13221A] shadow-xs'
+                          : 'text-[#4A5D52] hover:text-[#13221A]'
                       }`}
                     >
                       {t}
@@ -1221,8 +1229,8 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                   aria-pressed={autoOrbit}
                   className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                     autoOrbit
-                      ? 'border-[#38BDF8] bg-[#162859] text-[#38BDF8]'
-                      : 'border-[#273A75] bg-[#101936] text-slate-300 hover:text-white'
+                      ? 'border-[#0369A1]/40 bg-[#E0F2FE] text-[#0C4A6E]'
+                      : 'border-[#CBD7CE] bg-[#F2F5F2] text-[#13221A] hover:bg-[#EAF0EB]'
                   }`}
                 >
                   {autoOrbit ? (
@@ -1237,9 +1245,9 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                   type="button"
                   onClick={() => focusZoneRef.current('overview')}
                   aria-label="Reset camera to full campus overview"
-                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-[#273A75] bg-[#101936] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#38BDF8] hover:text-white"
+                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-[#CBD7CE] bg-[#F2F5F2] px-2.5 py-1.5 text-xs font-semibold text-[#13221A] hover:bg-[#EAF0EB]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#4A5D52]" aria-hidden="true" />
                   <span>Overview</span>
                 </button>
               </div>
@@ -1248,14 +1256,14 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
             {/* Row 2: Selected Building Items Strip */}
             <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-400">
-                  <strong className="font-bold text-white">{selectedZoneMeta.name}</strong>
+                <p className="text-xs text-[#4A5D52]">
+                  <strong className="font-bold text-[#13221A]">{selectedZoneMeta.name}</strong>
                   <span className="mx-1.5" aria-hidden="true">·</span>
                   <span>{selectedZoneMeta.subtitle}</span>
                 </p>
 
                 {selectedZoneItems.length === 0 ? (
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-[#4A5D52]">
                     No matching reports in this zone for the current filter.
                   </p>
                 ) : (
@@ -1265,19 +1273,21 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => onSelectItemForClaim(item)}
-                        className="group inline-flex items-center gap-1.5 text-left text-xs text-slate-200 hover:text-[#38BDF8]"
+                        className="group inline-flex items-center gap-1.5 text-left text-xs text-[#13221A] hover:text-[#15803D]"
                       >
                         <span
-                          className={`font-mono text-[11px] font-bold uppercase ${
-                            item.type === 'lost' ? 'text-[#FF6B4A]' : 'text-[#38BDF8]'
+                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                            item.type === 'lost'
+                              ? 'bg-[#FEF3C7] text-[#78350F]'
+                              : 'bg-[#DCFCE7] text-[#14532D]'
                           }`}
                         >
-                          [{item.type}]
+                          {item.type}
                         </span>
                         <span className="font-semibold underline-offset-2 group-hover:underline">
                           {item.itemName}
                         </span>
-                        <span className="text-slate-400">({item.dateOccurred})</span>
+                        <span className="text-[#4A5D52]">({item.dateOccurred})</span>
                       </button>
                     ))}
                   </div>
@@ -1287,7 +1297,7 @@ export const CampusMap3D: React.FC<CampusMap3DProps> = ({
               <button
                 type="button"
                 onClick={() => onInspectZoneItems(selectedZone)}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3B82F6]"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-[#0369A1] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#075985]"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Filter in Search ({selectedZoneItems.length})</span>

@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
+  AdminRecord,
   CampusItem,
   CampusZoneId,
   DEFAULT_MATCHING_CONFIG,
+  HandoverVerificationInput,
   ItemCategory,
   ItemReportType,
   MatchResult,
@@ -15,17 +17,29 @@ import {
 import { SEED_CATEGORIES, SEED_CLAIMS, SEED_ITEMS, SEED_NOTIFICATIONS } from './data/seedData';
 import { computeAllMatches, findMatchesForItem } from './utils/matchingEngine';
 import {
+  buildHandoverAuditNote,
+  canAccessClaim,
+  canAccessNotification,
+  evaluateAdminAccess,
+  validateClaimTransition,
+} from './utils/adminSecurity';
+import {
   BOOTSTRAPPED_ADMIN_EMAIL,
+  checkIsRegisteredAdmin,
   createCampusItemReport,
   createCategoryInFirestore,
   createNotificationInFirestore,
   createOwnershipClaim,
   fetchMatchingConfigFromFirestore,
+  fetchPrivateItemCharacteristics,
   fetchUserProfile,
+  grantAdminAccessInFirestore,
+  revokeAdminAccessInFirestore,
   saveMatchingConfigInFirestore,
   saveUserProfile,
   signInWithFirebaseGoogle,
   signOutFirebase,
+  subscribeAdmins,
   subscribeAuth,
   subscribeCampusItems,
   subscribeClaims,
@@ -52,6 +66,8 @@ import { ClaimModal } from './components/ClaimModal';
 import { ProfileModal } from './components/ProfileModal';
 import { ConfirmWorkspaceModal } from './components/ConfirmWorkspaceModal';
 import { SmoothCursor } from './components/SmoothCursor';
+import { ReClaimLogo } from './components/ReClaimLogo';
+import { OpeningSplash } from './components/OpeningSplash';
 import { motion } from 'motion/react';
 
 type PendingWorkspaceAction =
@@ -60,14 +76,18 @@ type PendingWorkspaceAction =
   | null;
 
 export default function App() {
+  const [showOpeningSplash, setShowOpeningSplash] = useState(true);
   const [activeRoute, setActiveRoute] = useState<ActiveRoute>('home');
   const [searchZoneFilter, setSearchZoneFilter] = useState<CampusZoneId | 'all'>('all');
 
-  // Auth & Profile state
+  // Auth, Profile & Authoritative Admin Registry state
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [adminRegistryVerified, setAdminRegistryVerified] = useState(false);
+  const [adminCheckPending, setAdminCheckPending] = useState(false);
+  const [adminsList, setAdminsList] = useState<AdminRecord[]>([]);
 
   // Google Workspace OAuth state (in-memory only)
   const [workspaceConnected, setWorkspaceConnected] = useState(false);
@@ -99,10 +119,20 @@ export default function App() {
     text: string;
   } | null>(null);
 
-  const isAdmin = Boolean(
-    firebaseUser?.emailVerified &&
-      (firebaseUser.email === BOOTSTRAPPED_ADMIN_EMAIL || profile?.role === 'admin')
+  const adminAccess = useMemo(
+    () =>
+      evaluateAdminAccess({
+        isAuthReady: authReady,
+        adminCheckPending,
+        userEmail: firebaseUser?.email,
+        emailVerified: Boolean(firebaseUser?.emailVerified),
+        hasAdminRecord: adminRegistryVerified,
+        bootstrappedAdminEmail: BOOTSTRAPPED_ADMIN_EMAIL,
+      }),
+    [authReady, adminCheckPending, firebaseUser, adminRegistryVerified]
   );
+
+  const isAdmin = adminAccess.allowed;
 
   // Subscribe to Firebase Auth & Workspace Auth
   useEffect(() => {
@@ -110,16 +140,24 @@ export default function App() {
       setFirebaseUser(user);
       setAuthReady(true);
       if (user) {
-        try {
-          const prof = await fetchUserProfile(user.uid);
-          setProfile(prof);
-        } catch {
-          setProfile(null);
-        }
+        setAdminCheckPending(true);
+        const [profResult, adminResult] = await Promise.allSettled([
+          fetchUserProfile(user.uid),
+          checkIsRegisteredAdmin(user.uid),
+        ]);
+        setProfile(profResult.status === 'fulfilled' ? profResult.value : null);
+        setAdminRegistryVerified(
+          adminResult.status === 'fulfilled' ? Boolean(adminResult.value) : false
+        );
+        setAdminCheckPending(false);
+
         const remoteConfig = await fetchMatchingConfigFromFirestore();
         if (remoteConfig) setMatchingConfig(remoteConfig);
       } else {
         setProfile(null);
+        setAdminRegistryVerified(false);
+        setAdminCheckPending(false);
+        setAdminsList([]);
         setFirestoreItems([]);
         setFirestoreClaims([]);
         setFirestoreNotifications([]);
@@ -164,11 +202,18 @@ export default function App() {
       (docs) => setFirestoreNotifications(docs),
       () => {}
     );
+    const unsubAdmins = isAdmin
+      ? subscribeAdmins(
+          (docs) => setAdminsList(docs),
+          () => {}
+        )
+      : () => {};
 
     return () => {
       unsubItems();
       unsubClaims();
       unsubNotifs();
+      unsubAdmins();
     };
   }, [authReady, firebaseUser, isAdmin]);
 
@@ -180,19 +225,32 @@ export default function App() {
     return Array.from(map.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [localItems, firestoreItems]);
 
-  const claims = useMemo(() => {
+  // Strict privacy isolation: never leak claims to unauthenticated users or other students
+  const allMergedClaims = useMemo(() => {
     const map = new Map<string, OwnershipClaim>();
     for (const c of localClaims) map.set(c.id, c);
     for (const c of firestoreClaims) map.set(c.id, c);
     return Array.from(map.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [localClaims, firestoreClaims]);
 
+  const visibleClaims = useMemo(
+    () =>
+      allMergedClaims.filter((c) =>
+        canAccessClaim(c, { uid: firebaseUser?.uid ?? null, isAdmin })
+      ),
+    [allMergedClaims, firebaseUser?.uid, isAdmin]
+  );
+
+  const adminClaims = useMemo(() => (isAdmin ? allMergedClaims : []), [isAdmin, allMergedClaims]);
+
   const notifications = useMemo(() => {
     const map = new Map<string, UserNotification>();
     for (const n of localNotifications) map.set(n.id, n);
     for (const n of firestoreNotifications) map.set(n.id, n);
-    return Array.from(map.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [localNotifications, firestoreNotifications]);
+    return Array.from(map.values())
+      .filter((n) => canAccessNotification(n, { uid: firebaseUser?.uid ?? null, isAdmin }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [localNotifications, firestoreNotifications, firebaseUser?.uid, isAdmin]);
 
   // Run intelligent text-based matching engine dynamically across all active lost & found reports
   const matches = useMemo(() => computeAllMatches(items, matchingConfig), [items, matchingConfig]);
@@ -296,7 +354,27 @@ export default function App() {
     }
   };
 
-  // Ownership claim submission handler
+  const handleGoogleSignIn = async () => {
+    setAuthLoading(true);
+    try {
+      await signInWithFirebaseGoogle();
+      showNotice('success', 'Signed in with Google.');
+    } catch (err) {
+      showNotice(
+        'error',
+        err instanceof Error ? err.message : 'Google sign-in was cancelled or blocked.'
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    await signOutFirebase();
+    showNotice('info', 'Signed out of ReClaim.');
+  };
+
+  // Ownership claim submission handler (requires authenticated campus account)
   const handleSubmitClaim = async (data: {
     itemId: string;
     matchedItemId?: string;
@@ -305,15 +383,20 @@ export default function App() {
     uniqueMarks: string;
     matchScore?: number;
   }) => {
+    if (!firebaseUser) {
+      showNotice('error', 'Please sign in with your verified Google account to submit an ownership claim.');
+      throw new Error('Authentication required to submit an ownership claim.');
+    }
+
     const nowIso = new Date().toISOString();
     const claimantName =
-      profile?.displayName || firebaseUser?.displayName || 'Campus Student (Preview)';
-    const claimantEmail = firebaseUser?.email || 'student@campus.edu';
+      profile?.displayName || firebaseUser.displayName || 'Campus Member';
+    const claimantEmail = firebaseUser.email || 'student@campus.edu';
     let claimId = `claim-${Date.now()}`;
 
     // Only write to Firestore when target item exists in Firestore (not a seed-only item)
     const existsInFirestore = firestoreItems.some((i) => i.id === data.itemId);
-    if (firebaseUser && existsInFirestore) {
+    if (existsInFirestore) {
       claimId = await createOwnershipClaim(firebaseUser, claimantName, data);
     }
 
@@ -322,7 +405,7 @@ export default function App() {
       itemId: data.itemId,
       matchedItemId: data.matchedItemId,
       itemName: data.itemName,
-      claimantId: firebaseUser?.uid || 'local-student',
+      claimantId: firebaseUser.uid,
       claimantName,
       claimantEmail,
       verificationAnswer: data.verificationAnswer,
@@ -337,9 +420,9 @@ export default function App() {
     setLocalNotifications((prev) => [
       {
         id: `notif-claim-${Date.now()}`,
-        userId: firebaseUser?.uid || 'local-student',
+        userId: firebaseUser.uid,
         title: 'Ownership Claim Submitted',
-        message: `Your private verification details for "${data.itemName}" are queued for administrator review.`,
+        message: `Your private verification details for "${data.itemName}" are queued for Campus Administrator review.`,
         kind: 'claim',
         relatedItemId: data.itemId,
         read: false,
@@ -347,23 +430,44 @@ export default function App() {
       },
       ...prev,
     ]);
-    showNotice('success', `Claim submitted for "${data.itemName}". Pending administrator review.`);
+    showNotice('success', `Claim submitted for "${data.itemName}". Pending verified admin review.`);
   };
 
-  // Admin claim review handler
+  // Admin claim review & audited physical handover handler (strictly guarded)
   const handleUpdateClaimStatus = async (
     claim: OwnershipClaim,
     status: OwnershipClaim['status'],
-    notes: string
-  ) => {
+    verification: HandoverVerificationInput
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!isAdmin || !firebaseUser) {
+      const msg = 'Verified Campus Administrator sign-in is required to authenticate claims or complete handovers.';
+      showNotice('error', msg);
+      return { ok: false, error: msg };
+    }
+
+    const transition = validateClaimTransition(claim.status, status, verification);
+    if (!transition.valid) {
+      return { ok: false, error: transition.error };
+    }
+
     const nowIso = new Date().toISOString();
+    const auditNote = buildHandoverAuditNote({
+      adminEmail: firebaseUser.email || firebaseUser.uid,
+      verifiedStudentId: verification.verifiedStudentId,
+      note: verification.adminNotes,
+      nextStatus: status,
+      timestampIso: nowIso,
+    });
+
     const isFirestoreClaim = firestoreClaims.some((c) => c.id === claim.id);
-    if (firebaseUser && isAdmin && isFirestoreClaim) {
-      await updateClaimStatusInFirestore(claim, status, notes);
+    if (isFirestoreClaim) {
+      await updateClaimStatusInFirestore(claim, status, auditNote);
     }
 
     setLocalClaims((prev) =>
-      prev.map((c) => (c.id === claim.id ? { ...c, status, adminNotes: notes, updatedAt: nowIso } : c))
+      prev.map((c) =>
+        c.id === claim.id ? { ...c, status, adminNotes: auditNote, updatedAt: nowIso } : c
+      )
     );
 
     if (status === 'handed_over' || status === 'approved') {
@@ -380,17 +484,26 @@ export default function App() {
     const notifKind = status === 'handed_over' ? 'returned' : 'approval';
     const notifTitle =
       status === 'handed_over'
-        ? `Item Returned: ${claim.itemName}`
+        ? `Handover Completed: ${claim.itemName}`
         : status === 'approved'
-        ? `Claim Approved: ${claim.itemName}`
-        : `Claim Updated: ${claim.itemName}`;
+        ? `Ownership Verified: ${claim.itemName}`
+        : `Claim Declined: ${claim.itemName}`;
+
+    if (isFirestoreClaim) {
+      await createNotificationInFirestore(claim.claimantId, {
+        title: notifTitle,
+        message: auditNote,
+        kind: notifKind,
+        relatedItemId: claim.itemId,
+      }).catch(() => {});
+    }
 
     setLocalNotifications((prev) => [
       {
         id: `notif-status-${Date.now()}`,
         userId: claim.claimantId,
         title: notifTitle,
-        message: notes || `Claim status changed to ${status.replace('_', ' ')}.`,
+        message: auditNote,
         kind: notifKind,
         relatedItemId: claim.itemId,
         read: false,
@@ -399,24 +512,29 @@ export default function App() {
       ...prev,
     ]);
 
-    showNotice('success', `${notifTitle} — campus records updated.`);
+    showNotice('success', `${notifTitle} — audited campus records updated.`);
+    return { ok: true };
   };
 
   const handleUpdateMatchingConfig = async (next: MatchingConfig) => {
-    setMatchingConfig(next);
-    if (firebaseUser && isAdmin) {
-      await saveMatchingConfigInFirestore(next, firebaseUser.email || firebaseUser.uid).catch(
-        () => {}
-      );
+    if (!isAdmin || !firebaseUser) {
+      showNotice('error', 'Administrator clearance is required to modify matching thresholds.');
+      return;
     }
+    setMatchingConfig(next);
+    await saveMatchingConfigInFirestore(next, firebaseUser.email || firebaseUser.uid).catch(
+      () => {}
+    );
     showNotice('info', 'Text matching weights and tier thresholds updated across all matches.');
   };
 
   const handleAddCategory = async (name: string, description: string) => {
-    const nowIso = new Date().toISOString();
-    if (firebaseUser && isAdmin) {
-      await createCategoryInFirestore(name, description).catch(() => {});
+    if (!isAdmin || !firebaseUser) {
+      showNotice('error', 'Administrator clearance is required to manage categories.');
+      return;
     }
+    const nowIso = new Date().toISOString();
+    await createCategoryInFirestore(name, description).catch(() => {});
     setCategories((prev) => [
       ...prev,
       { id: `cat-${Date.now()}`, name, description, active: true, createdAt: nowIso },
@@ -424,7 +542,41 @@ export default function App() {
     showNotice('success', `Category "${name}" added.`);
   };
 
+  const handleToggleCategory = (id: string) => {
+    if (!isAdmin) {
+      showNotice('error', 'Administrator clearance is required to modify categories.');
+      return;
+    }
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
+  };
+
+  const handleGrantAdmin = async (uid: string, email: string) => {
+    if (!isAdmin || !firebaseUser) {
+      showNotice('error', 'Only verified Campus Administrators can authorize new administrators.');
+      return;
+    }
+    await grantAdminAccessInFirestore(uid, email);
+    showNotice('success', `Granted Campus Administrator access to ${email}.`);
+  };
+
+  const handleRevokeAdmin = async (uid: string) => {
+    if (!isAdmin || !firebaseUser) {
+      showNotice('error', 'Only verified Campus Administrators can revoke administrator access.');
+      return;
+    }
+    if (uid === firebaseUser.uid) {
+      showNotice('error', 'You cannot revoke your own active administrator session.');
+      return;
+    }
+    await revokeAdminAccessInFirestore(uid);
+    showNotice('info', 'Revoked delegated administrator record.');
+  };
+
   const handleConnectWorkspace = async () => {
+    if (!isAdmin) {
+      showNotice('error', 'Administrator clearance is required for Google Workspace actions.');
+      return;
+    }
     try {
       const res = await connectWorkspaceWithGoogle();
       setWorkspaceConnected(true);
@@ -440,6 +592,11 @@ export default function App() {
 
   const handleConfirmWorkspaceAction = async () => {
     if (!pendingWorkspaceAction) return;
+    if (!isAdmin) {
+      showNotice('error', 'Administrator clearance is required for Google Workspace actions.');
+      setPendingWorkspaceAction(null);
+      return;
+    }
     let token = getWorkspaceAccessToken();
     if (!token) {
       try {
@@ -460,7 +617,7 @@ export default function App() {
     setWorkspaceBusy(true);
     try {
       if (pendingWorkspaceAction.type === 'sheets') {
-        const res = await exportCampusReportToSheets(token, items, matches, claims);
+        const res = await exportCampusReportToSheets(token, items, matches, adminClaims);
         setLastSpreadsheetUrl(res.spreadsheetUrl);
         showNotice('success', 'Exported campus reports, matches, and claims to Google Sheets.');
       } else {
@@ -484,7 +641,11 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-campus-canvas text-slate-100">
+      <div className="min-h-screen flex flex-col bg-campus-canvas text-[#13221A]">
+        <OpeningSplash
+          visible={showOpeningSplash}
+          onComplete={() => setShowOpeningSplash(false)}
+        />
         <SmoothCursor />
         <Header
           activeRoute={activeRoute}
@@ -502,12 +663,12 @@ export default function App() {
         {bannerNotice && (
           <div
             role="status"
-            className={`fixed top-[72px] left-1/2 z-40 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-lg border px-4 py-2 text-xs font-medium shadow-xl ${
+            className={`fixed top-[72px] left-1/2 z-40 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-lg border px-4 py-2 text-xs font-medium shadow-lg ${
               bannerNotice.tone === 'success'
-                ? 'border-emerald-500/40 bg-[#0D2A26] text-emerald-200'
+                ? 'border-[#15803D]/35 bg-[#DCFCE7] text-[#14532D]'
                 : bannerNotice.tone === 'error'
-                ? 'border-red-500/40 bg-[#2D141C] text-red-200'
-                : 'border-blue-500/40 bg-[#101F47] text-blue-200'
+                ? 'border-[#BE123C]/35 bg-[#FFE4E6] text-[#881337]'
+                : 'border-[#0369A1]/35 bg-[#E0F2FE] text-[#0C4A6E]'
             }`}
           >
             <span>{bannerNotice.text}</span>
@@ -515,7 +676,7 @@ export default function App() {
               type="button"
               onClick={() => setBannerNotice(null)}
               aria-label="Dismiss notification"
-              className="shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold opacity-70 hover:opacity-100"
+              className="shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold opacity-75 hover:opacity-100"
             >
               ×
             </button>
@@ -597,8 +758,13 @@ export default function App() {
 
           {activeRoute === 'claims' && (
             <ClaimsNotificationsView
-              claims={claims}
+              isSignedIn={Boolean(firebaseUser)}
+              isAdmin={isAdmin}
+              userEmail={firebaseUser?.email ?? null}
+              authLoading={authLoading}
+              claims={visibleClaims}
               notifications={notifications}
+              onSignInGoogle={handleGoogleSignIn}
               onMarkNotificationRead={(id) =>
                 setLocalNotifications((prev) =>
                   prev.map((n) => (n.id === id ? { ...n, read: true } : n))
@@ -608,6 +774,7 @@ export default function App() {
                 setLocalNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
               }
               onBrowseMatches={() => setActiveRoute('search')}
+              onOpenAdminConsole={() => setActiveRoute('admin')}
             />
           )}
 
@@ -615,45 +782,66 @@ export default function App() {
             <AdminDashboardView
               items={items}
               matches={matches}
-              claims={claims}
+              claims={adminClaims}
               categories={categories}
               matchingConfig={matchingConfig}
-              isAdminUser={isAdmin}
+              adminAccess={adminAccess}
+              adminEmail={firebaseUser?.email ?? null}
+              currentUserUid={firebaseUser?.uid ?? null}
+              authLoading={authLoading}
+              adminsList={adminsList}
+              bootstrappedAdminEmail={BOOTSTRAPPED_ADMIN_EMAIL}
               workspaceConnected={workspaceConnected}
               workspaceEmail={workspaceEmail}
               lastSpreadsheetUrl={lastSpreadsheetUrl}
+              onSignInGoogle={handleGoogleSignIn}
+              onSignOut={handleGoogleSignOut}
+              onReturnHome={() => setActiveRoute('home')}
+              onLoadPrivateRecord={fetchPrivateItemCharacteristics}
+              onGrantAdmin={handleGrantAdmin}
+              onRevokeAdmin={handleRevokeAdmin}
               onConnectWorkspace={handleConnectWorkspace}
               onDisconnectWorkspace={async () => {
+                if (!isAdmin) return;
                 await disconnectWorkspace();
                 setWorkspaceConnected(false);
                 setWorkspaceEmail(null);
                 showNotice('info', 'Disconnected Google Sheets & Gmail session.');
               }}
-              onRequestSheetsExport={() => setPendingWorkspaceAction({ type: 'sheets' })}
-              onRequestSendEmail={(payload) =>
-                setPendingWorkspaceAction({ type: 'gmail', ...payload })
-              }
+              onRequestSheetsExport={() => {
+                if (!isAdmin) {
+                  showNotice('error', 'Administrator clearance is required to export campus logs.');
+                  return;
+                }
+                setPendingWorkspaceAction({ type: 'sheets' });
+              }}
+              onRequestSendEmail={(payload) => {
+                if (!isAdmin) {
+                  showNotice('error', 'Administrator clearance is required to send Gmail alerts.');
+                  return;
+                }
+                setPendingWorkspaceAction({ type: 'gmail', ...payload });
+              }}
               onUpdateClaimStatus={handleUpdateClaimStatus}
               onUpdateMatchingConfig={handleUpdateMatchingConfig}
               onAddCategory={handleAddCategory}
-              onToggleCategory={(id) =>
-                setCategories((prev) =>
-                  prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c))
-                )
-              }
+              onToggleCategory={handleToggleCategory}
             />
           )}
         </motion.div>
 
         {activeRoute !== 'map' && (
-          <footer className="mt-12 border-t border-[#1E2D5F] bg-[#0B122B]">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-400 sm:px-6 lg:px-8">
-              <p className="font-medium text-slate-300">
-                <span className="font-display font-bold text-white">
-                  Re<span className="text-[#FF5733]">Claim</span>
-                </span>{' '}
-                — Intelligent Campus Lost &amp; Found Management System
-              </p>
+          <footer className="mt-12 border-t border-[#D5E0D7] bg-white">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#4A5D52] sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-center gap-2.5 font-medium text-[#13221A]">
+                <ReClaimLogo size="sm" />
+                <span className="text-[#CBD7CE]" aria-hidden="true">
+                  —
+                </span>
+                <span className="text-[#4A5D52]">
+                  Intelligent Campus Lost &amp; Found Management System
+                </span>
+              </div>
               <div className="flex items-center gap-5">
                 <button
                   type="button"
@@ -661,7 +849,7 @@ export default function App() {
                     setActiveRoute('search');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#38BDF8]"
+                  className="font-medium transition-colors hover:text-[#15803D]"
                 >
                   Search &amp; Matches
                 </button>
@@ -671,7 +859,7 @@ export default function App() {
                     setActiveRoute('map');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#38BDF8]"
+                  className="font-medium transition-colors hover:text-[#15803D]"
                 >
                   3D Campus Map
                 </button>
@@ -681,7 +869,7 @@ export default function App() {
                     setActiveRoute('admin');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="font-medium transition-colors hover:text-[#38BDF8]"
+                  className="font-medium transition-colors hover:text-[#15803D]"
                 >
                   Admin &amp; Java Blueprint
                 </button>
@@ -702,8 +890,11 @@ export default function App() {
 
         <ClaimModal
           open={Boolean(claimModalTargetItem || claimModalTargetMatch)}
+          isSignedIn={Boolean(firebaseUser)}
+          authLoading={authLoading}
           targetItem={claimModalTargetItem}
           targetMatch={claimModalTargetMatch}
+          onSignInGoogle={handleGoogleSignIn}
           onClose={() => {
             setClaimModalTargetItem(null);
             setClaimModalTargetMatch(null);
@@ -718,19 +909,8 @@ export default function App() {
           isAdmin={isAdmin}
           authLoading={authLoading}
           onClose={() => setProfileModalOpen(false)}
-          onSignInGoogle={async () => {
-            setAuthLoading(true);
-            try {
-              await signInWithFirebaseGoogle();
-              showNotice('success', 'Signed in with Google.');
-            } finally {
-              setAuthLoading(false);
-            }
-          }}
-          onSignOut={async () => {
-            await signOutFirebase();
-            showNotice('info', 'Signed out of ReClaim.');
-          }}
+          onSignInGoogle={handleGoogleSignIn}
+          onSignOut={handleGoogleSignOut}
           onSaveProfile={async (input) => {
             if (!firebaseUser) return;
             await saveUserProfile(firebaseUser, input, profile);
@@ -756,7 +936,7 @@ export default function App() {
               ? [
                   `Tab 1 — Campus Reports: ${items.length} public lost & found rows (private verification clues excluded)`,
                   `Tab 2 — Intelligent Matches: ${Math.min(matches.length, 50)} scored text matches`,
-                  `Tab 3 — Ownership Claims: ${claims.length} claim records`,
+                  `Tab 3 — Ownership Claims: ${adminClaims.length} claim records`,
                 ]
               : pendingWorkspaceAction?.type === 'gmail'
               ? [

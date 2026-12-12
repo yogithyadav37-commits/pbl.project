@@ -206,9 +206,9 @@ service cloud.firestore {
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isBootstrappedAdmin();
-      allow create: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().grantedAt == request.time;
-      allow update: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().grantedAt == existing().grantedAt;
-      allow delete: if isAdmin() && isValidId(adminId);
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().uid == adminId && incoming().grantedAt == request.time;
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().uid == existing().uid && incoming().grantedAt == existing().grantedAt;
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
     }
 
     // Campus Lost & Found Items (Publicly searchable catalog, no private verification clues)
@@ -296,8 +296,16 @@ service cloud.firestore {
         && incoming().itemId == existing().itemId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
+        && existing().status != 'handed_over'
         && (
-          isAdmin()
+          (
+            isAdmin()
+            && (
+              (existing().status == 'pending' && incoming().status in ['approved', 'rejected', 'handed_over'])
+              || (existing().status == 'approved' && incoming().status in ['handed_over', 'rejected'])
+            )
+            && (incoming().status != 'handed_over' || ('adminNotes' in incoming() && incoming().adminNotes.size() >= 10))
+          )
           || (
             existing().claimantId == request.auth.uid
             && existing().status == 'pending'
